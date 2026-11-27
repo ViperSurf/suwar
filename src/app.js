@@ -454,6 +454,17 @@ function updatePreview() {
   });
 
   const geo = computeGeometry(state);
+  const svgEl = wrapper.querySelector("svg");
+  if (svgEl) {
+    svgEl.style.aspectRatio = `${geo.totalW} / ${geo.totalH}`;
+    if (geo.totalW >= geo.totalH) {
+      svgEl.style.width = "min(92%, 860px)";
+      svgEl.style.height = "auto";
+    } else {
+      svgEl.style.height = "68vh";
+      svgEl.style.width = "auto";
+    }
+  }
   const count = getFilteredSurahs(state).length;
   const dimText = geo.isPrint
     ? `${state.widthMm} × ${state.heightMm} mm (+${state.bleedMm}mm bleed)`
