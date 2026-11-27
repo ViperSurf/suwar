@@ -458,10 +458,10 @@ function updatePreview() {
   if (svgEl) {
     svgEl.style.aspectRatio = `${geo.totalW} / ${geo.totalH}`;
     if (geo.totalW >= geo.totalH) {
-      svgEl.style.width = "min(92%, 860px)";
+      svgEl.style.width = "min(94%, 920px)";
       svgEl.style.height = "auto";
     } else {
-      svgEl.style.height = "68vh";
+      svgEl.style.height = "78vh";
       svgEl.style.width = "auto";
     }
   }
