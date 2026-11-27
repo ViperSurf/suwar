@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to **Surah Index Studio** will be documented in this file.
+
+## [1.0.0] - 2026-11-26
+
+### Added
+- **Respectful Naming & Script Modes**:
+  - Switchable **Standard**, **Altered (Safe)** (replaces Divine Names, Prophet names, and honored titles with neutral thematic mnemonics), **English**, and **4-Letter Codes** modes.
+  - **Script Display** options: **Latin Only**, **Arabic Only** (RTL-aligned), and **Both**, including **Altered Arabic** mnemonics.
+  - **Name Audit** tab to inspect altered Surahs and customize both Latin and Arabic mnemonics (`localStorage`-persisted).
+  - **Numbering Options**: English (`1, 2, 3`), Padded (`001, 002`), Arabic-Indic (`١, ٢, ٣`), or No Numbers.
+- **Bundled Script Fonts & Local Font Loader**:
+  - Included Uthmanic Hafs, Warsh, Qaloun, Douri, Shuba, Sousi, Hafs Nastaleeq, and IndoPak Naskh-Nastaleeq fonts, plus a local `.ttf`/`.otf`/`.woff2` font loader.
+- **Dynamic Screen & Print Studio**:
+  - **Phone / Screen (px)** mode with auto-detection, device presets, custom dimensions, and **Lock Screen** / **Home Screen** safe-zone overlays.
+  - **Wallet / Print (mm)** mode with CR80 Wallet Card, **Bi-Fold Concealed Wallet Card**, Index Card, Bookmark, and **MagSafe Ring / Disc** presets, plus configurable bleed, safe margins, and crop marks.
+  - **Grid / List** and **Circle / MagSafe** layouts with custom columns/rows, concentric rings, inner cutout %, **Juz Range Filtering** (Last 3 Juz, Last 5 Juz, or custom `1–30`), **Juz Boundary Dots**, and **Blind Recall Mode**.
+  - **Custom Palette** with 5 presets and 5 live color pickers.
+- **Exports & Practice**:
+  - **Download SVG**, **Download PNG** (native pixels or 300 DPI print), **Print / PDF**, and **Copy Anki / Notes TSV**.
+  - **Memorize & Quiz** tab with multiple-choice sequence/Juz quizzes and a clickable 114-card hide/reveal grid.
+  - **Etiquette Guide** tab summarizing practical solutions for sacred text reverence.
