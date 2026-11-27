@@ -46,11 +46,12 @@
           <fieldset class="control-group">
             <legend>Quick Start Presets</legend>
             <div class="quick-presets" role="group" aria-label="One-click setup presets">
-              <button type="button" class="quick-btn" data-quick="lockscreen">Phone Lock</button>
-              <button type="button" class="quick-btn" data-quick="safe-arabic">Safe Arabic</button>
-              <button type="button" class="quick-btn" data-quick="magsafe">MagSafe Disc</button>
-              <button type="button" class="quick-btn" data-quick="bifold">Bi-Fold Wallet</button>
-              <button type="button" class="quick-btn" data-quick="dua">Du'a Card</button>
+              <button type="button" class="quick-btn" data-quick="lockscreen" title="Phone Lock Screen wallpaper (Standard, 3 columns)">Phone Lock</button>
+              <button type="button" class="quick-btn" data-quick="safe-arabic" title="Altered Arabic with Arabic-Indic numbers (zero sacred names)">Safe Arabic</button>
+              <button type="button" class="quick-btn" data-quick="magsafe" title="58x58mm MagSafe ring layout (Altered, 3 concentric rings)">MagSafe Disc</button>
+              <button type="button" class="quick-btn" data-quick="bifold" title="Concealed bi-fold wallet card with plain geometric cover">Bi-Fold Wallet</button>
+              <button type="button" class="quick-btn" data-quick="dua" title="Ayah / Du'a Lock Screen wallpaper">Du'a Card</button>
+              <button type="button" class="quick-btn quick-btn-reset" id="btnResetSettings" title="Reset all studio settings to defaults">Reset All</button>
             </div>
           </fieldset>
 
@@ -107,21 +108,21 @@
           <fieldset class="control-group" id="naming-controls">
             <legend>1. Naming &amp; Respect Mode</legend>
             <div class="segmented" role="radiogroup" aria-label="Surah naming mode">
-              <label class="seg-option">
+              <label class="seg-option" title="Traditional transliterated Surah names">
                 <input type="radio" name="namingMode" value="standard" checked>
                 <span>Standard</span>
               </label>
-              <label class="seg-option">
+              <label class="seg-option" title="Replaces Divine Names, Prophet names, and honored titles with neutral mnemonics">
                 <input type="radio" name="namingMode" value="altered">
                 <span>Altered (Safe)</span>
               </label>
-              <label class="seg-option">
+              <label class="seg-option" title="English meaning of each chapter">
                 <input type="radio" name="namingMode" value="english">
                 <span>English</span>
               </label>
-              <label class="seg-option">
+              <label class="seg-option" title="Compact 4-letter codes derived from Altered (Safe) names">
                 <input type="radio" name="namingMode" value="initials">
-                <span>Codes</span>
+                <span>Codes (Safe)</span>
               </label>
             </div>
             <p class="hint" id="namingHint">
@@ -130,44 +131,53 @@
             <label class="field">
               <span>Script Display</span>
               <div class="segmented" role="radiogroup" aria-label="Script display mode">
-                <label class="seg-option">
+                <label class="seg-option" title="Latin / English script only">
                   <input type="radio" name="scriptDisplay" value="latin" checked>
                   <span>Latin Only</span>
                 </label>
-                <label class="seg-option">
+                <label class="seg-option" title="Right-to-left Arabic script only">
                   <input type="radio" name="scriptDisplay" value="arabic">
                   <span>Arabic Only</span>
                 </label>
-                <label class="seg-option">
+                <label class="seg-option" title="Latin on left + Arabic on right (Ayah count hidden)">
                   <input type="radio" name="scriptDisplay" value="both">
                   <span>Both</span>
                 </label>
               </div>
             </label>
-            <div class="grid-2" id="arabicFontControls">
-              <label class="field">
-                <span>Arabic Font / Script</span>
-                <select id="arabicFont">
-                  <option value="'UthmanicHafs', serif">Uthmanic Hafs (Madinah)</option>
-                  <option value="'UthmanicWarsh', serif">Uthmanic Warsh</option>
-                  <option value="'UthmanicQaloun', serif">Uthmanic Qaloun</option>
-                  <option value="'UthmanicDouri', serif">Uthmanic Douri</option>
-                  <option value="'UthmanicShuba', serif">Uthmanic Shuba</option>
-                  <option value="'UthmanicSousi', serif">Uthmanic Sousi</option>
-                  <option value="'HafsNastaleeq', serif">Hafs Nastaleeq</option>
-                  <option value="'IndoPakQWBW', serif">IndoPak (Naskh-Nastaleeq)</option>
-                  <option value="system-ui, serif">System Arabic</option>
-                </select>
-              </label>
-              <label class="field">
-                <span>Load Font File (.ttf/.woff2)</span>
-                <input type="file" id="customFontFile" accept=".ttf,.otf,.woff,.woff2">
-              </label>
-            </div>
             <div class="toggle-row">
-              <label class="switch-label">
+              <label class="switch-label" title="Tint altered Surah names in a distinct accent color">
                 <span>Highlight Altered Names</span>
                 <input type="checkbox" id="highlightAltered" switch checked>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Shared Typography (applies to both 114 Index and Ayah/Du'a) -->
+          <fieldset class="control-group" id="typography-controls">
+            <legend>Typography &amp; Script Font</legend>
+            <label class="field">
+              <span>Arabic Font / Script</span>
+              <select id="arabicFont" title="Choose from bundled Uthmanic, Nastaleeq, or IndoPak fonts">
+                <option value="'UthmanicHafs', serif">Uthmanic Hafs (Madinah)</option>
+                <option value="'UthmanicWarsh', serif">Uthmanic Warsh</option>
+                <option value="'UthmanicQaloun', serif">Uthmanic Qaloun</option>
+                <option value="'UthmanicDouri', serif">Uthmanic Douri</option>
+                <option value="'UthmanicShuba', serif">Uthmanic Shuba</option>
+                <option value="'UthmanicSousi', serif">Uthmanic Sousi</option>
+                <option value="'HafsNastaleeq', serif">Hafs Nastaleeq</option>
+                <option value="'IndoPakQWBW', serif">IndoPak (Naskh-Nastaleeq)</option>
+                <option value="system-ui, serif">System Arabic</option>
+              </select>
+            </label>
+            <div class="grid-2">
+              <label class="field" title="Load any local .ttf, .otf, or .woff2 font file">
+                <span>Load Local Font</span>
+                <input type="file" id="customFontFile" accept=".ttf,.otf,.woff,.woff2">
+              </label>
+              <label class="field" title="Scale text size (0.40x to 4.00x for 4K or filtered views)">
+                <span>Font Scale (<output id="fontScaleOut">1.00</output>×)</span>
+                <input type="range" id="fontScale" min="0.4" max="4.0" step="0.05" value="1">
               </label>
             </div>
           </fieldset>
@@ -290,13 +300,13 @@
 
             <div id="circle-controls" class="sub-controls" hidden>
               <div class="grid-2">
-                <label class="field">
+                <label class="field" title="Number of concentric circles (1–4)">
                   <span>Concentric Rings</span>
                   <input type="number" id="rings" min="1" max="4" value="3">
                 </label>
-                <label class="field">
-                  <span>Inner Cutout (%)</span>
-                  <input type="number" id="innerCutoutPct" min="10" max="70" value="32">
+                <label class="field" title="Center hole % (0% = solid disc with no hole; 32% = MagSafe ring)">
+                  <span>Inner Cutout (%) <small>(0 = solid)</small></span>
+                  <input type="number" id="innerCutoutPct" min="0" max="70" value="32">
                 </label>
               </div>
               <label class="field">
@@ -308,21 +318,15 @@
               </label>
             </div>
 
-            <div class="grid-2">
-              <label class="field">
-                <span>Numbering</span>
-                <select id="numberStyle">
-                  <option value="plain">English (1, 2, 3)</option>
-                  <option value="padded">English Padded (001, 002)</option>
-                  <option value="arabic">Arabic-Indic (١, ٢, ٣)</option>
-                  <option value="none">No Numbers</option>
-                </select>
-              </label>
-              <label class="field">
-                <span>Font Scale (<output id="fontScaleOut">1.00</output>×)</span>
-                <input type="range" id="fontScale" min="0.4" max="4.0" step="0.05" value="1">
-              </label>
-            </div>
+            <label class="field" title="Choose English, padded, Arabic-Indic, or no numbers">
+              <span>Numbering</span>
+              <select id="numberStyle">
+                <option value="plain">English (1, 2, 3)</option>
+                <option value="padded">English Padded (001, 002)</option>
+                <option value="arabic">Arabic-Indic (١, ٢, ٣)</option>
+                <option value="none">No Numbers</option>
+              </select>
+            </label>
 
             <div class="grid-2">
               <label class="field">
@@ -363,8 +367,8 @@
                 <span>Show Header Title</span>
                 <input type="checkbox" id="showHeader" switch checked>
               </label>
-              <label class="switch-label">
-                <span>Show Ayah Count</span>
+              <label class="switch-label" title="Show Ayah count (works in Latin Only or Arabic Only; hidden in Both mode)">
+                <span>Show Ayah Count <small>(Latin / Arabic only)</small></span>
                 <input type="checkbox" id="showAyahs" switch>
               </label>
               <label class="switch-label">

@@ -431,6 +431,11 @@ input[type="checkbox"][switch] {
   color: var(--brand);
 }
 
+.quick-btn-reset {
+  margin-left: auto;
+  color: var(--muted);
+}
+
 .palette-chip {
   display: inline-flex;
   align-items: center;
@@ -504,7 +509,19 @@ input[type="checkbox"][switch] {
 
 @media (max-width: 920px) {
   .preview-stage {
-    position: static;
+    order: -1;
+    position: sticky;
+    top: 3.4rem;
+    z-index: 15;
+    padding: 0.6rem 0.75rem;
+  }
+  .canvas-wrapper {
+    min-height: 190px;
+    max-height: 40vh !important;
+    padding: 0.45rem;
+  }
+  .canvas-wrapper svg {
+    max-height: 36vh !important;
   }
 }
 

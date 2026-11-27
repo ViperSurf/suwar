@@ -2,6 +2,16 @@
 
 All notable changes to **Suwar** will be documented in this file.
 
+## [1.2.0] - 2026-11-26
+
+### Added
+- **Pure White** palette (`#ffffff` background with `#000000` ink).
+- **Solid MagSafe / Disc Support**: `Inner Cutout (%)` now goes down to `0%` (removes center hole and `"114"` emblem for compact solid discs).
+- **Juz Highlighting in Circle / MagSafe Mode**: Surahs in the selected Juz now highlight with an accent circle and tint in concentric ring layouts.
+- **Shared Typography & Script Font**: `Arabic Font / Script` (Uthmanic, Nastaleeq, IndoPak), local font loader, and `Font Scale` (`0.40×–4.00×`) now apply to both **114 Surah Index** and **Ayah / Du'a Card** modes, with a full-width font selector.
+- **Reset All** button in Quick Start Presets, **Codes (Safe)** altered highlighting, quicktips on controls, and **Ayah Count** auto-disable notice when `Script Display` is `Both`.
+- **Sticky Mobile Preview**: On narrow screens (`<= 920px`), the live preview stays pinned at the top (`40vh`) so settings update in view without scrolling back and forth.
+
 ## [1.1.0] - 2026-11-26
 
 ### Added

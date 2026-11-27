@@ -97,6 +97,7 @@ export const COLOR_THEMES = [
   { id: "midnight", label: "Midnight Slate", bg: "#0d1321", surface: "#162033", text: "#e8eef7", muted: "#8da2c0", accent: "#64dfdf", alteredTint: "#f6bd60" },
   { id: "emerald", label: "Deep Emerald", bg: "#071e18", surface: "#0e2f26", text: "#ecf6f2", muted: "#7fb3a2", accent: "#52b788", alteredTint: "#e9c46a" },
   { id: "parchment", label: "Warm Parchment", bg: "#f7f3e9", surface: "#ede6d6", text: "#262118", muted: "#756a56", accent: "#8c5a2b", alteredTint: "#2a6f68" },
-  { id: "mono-light", label: "Crisp Paper", bg: "#ffffff", surface: "#f3f4f6", text: "#111827", muted: "#6b7280", accent: "#1f2937", alteredTint: "#0369a1" },
+  { id: "pure-white", label: "Pure White", bg: "#ffffff", surface: "#f8fafc", text: "#000000", muted: "#52525b", accent: "#000000", alteredTint: "#0f766e" },
+  { id: "mono-light", label: "Crisp Paper", bg: "#f8fafc", surface: "#e2e8f0", text: "#111827", muted: "#64748b", accent: "#1f2937", alteredTint: "#0369a1" },
   { id: "oled-black", label: "Pure OLED Black", bg: "#000000", surface: "#111111", text: "#f1f5f9", muted: "#64748b", accent: "#38bdf8", alteredTint: "#fbbf24" },
 ];

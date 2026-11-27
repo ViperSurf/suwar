@@ -14,10 +14,10 @@ const NAMING_HINTS = {
   english:
     "<strong>English:</strong> English chapter meanings. Items marked with * are from Surahs with sacred/Prophet titles.",
   initials:
-    "<strong>Codes:</strong> Ultra-compact 4-letter mnemonic codes for minimal or MagSafe ring layouts.",
+    "<strong>Codes (Safe):</strong> Ultra-compact 4-letter codes derived from Altered (Safe) names—no sacred names exposed.",
 };
 
-const state = {
+const DEFAULT_STATE = {
   studioMode: "index",
   versePreset: VERSE_PRESETS[0].id,
   verseArabic: VERSE_PRESETS[0].arabic,
@@ -74,6 +74,8 @@ const state = {
     alteredTint: "#f6bd60",
   },
 };
+
+const state = structuredClone(DEFAULT_STATE);
 
 let customAlteredMap = loadStorageMap(CUSTOM_ALTERED_STORAGE_KEY);
 let customAlteredArabicMap = loadStorageMap(CUSTOM_ALTERED_AR_STORAGE_KEY);
@@ -258,7 +260,7 @@ function populateControls() {
 /* ---------------- Bind Studio Controls ---------------- */
 function bindStudioControls() {
   // One-click Quick Start Presets
-  document.querySelectorAll(".quick-btn").forEach((btn) => {
+  document.querySelectorAll(".quick-btn[data-quick]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const q = btn.dataset.quick;
       if (q === "lockscreen") {
@@ -266,7 +268,7 @@ function bindStudioControls() {
       } else if (q === "safe-arabic") {
         applyQuickPreset({ studioMode: "index", namingMode: "altered", scriptDisplay: "arabic", targetType: "screen", safeZonePreset: "lockscreen", layoutMode: "grid", cols: 3, numberStyle: "arabic", colorTheme: "emerald" });
       } else if (q === "magsafe") {
-        applyQuickPreset({ studioMode: "index", namingMode: "altered", scriptDisplay: "latin", targetType: "print", printPreset: "magsafe-disc", layoutMode: "circle", rings: 3, numberStyle: "plain", colorTheme: "emerald" });
+        applyQuickPreset({ studioMode: "index", namingMode: "altered", scriptDisplay: "latin", targetType: "print", printPreset: "magsafe-disc", layoutMode: "circle", rings: 3, innerCutoutPct: 32, numberStyle: "plain", colorTheme: "emerald" });
       } else if (q === "bifold") {
         applyQuickPreset({ studioMode: "index", namingMode: "altered", scriptDisplay: "latin", targetType: "print", printPreset: "wallet-bifold", layoutMode: "grid", cols: 4, bifold: true, numberStyle: "plain", colorTheme: "parchment" });
       } else if (q === "dua") {
@@ -274,6 +276,22 @@ function bindStudioControls() {
       }
       showToast(`Applied "${btn.textContent}" preset`);
     });
+  });
+
+  document.getElementById("btnResetSettings").addEventListener("click", () => {
+    applyQuickPreset(structuredClone(DEFAULT_STATE));
+    document.getElementById("juzFrom").value = 1;
+    document.getElementById("juzTo").value = 30;
+    document.getElementById("juzFilter").value = "1-30";
+    document.getElementById("highlightJuz").value = "";
+    document.getElementById("fontScale").value = 1;
+    document.getElementById("fontScaleOut").textContent = "1.00";
+    document.getElementById("showAyahs").checked = false;
+    document.getElementById("blindMode").checked = false;
+    document.getElementById("showJuzDots").checked = true;
+    document.getElementById("showHeader").checked = true;
+    document.getElementById("showGuides").checked = true;
+    showToast("All settings reset to defaults");
   });
 
   // Studio mode (114 Surah Index vs Ayah / Du'a Card)
@@ -337,6 +355,12 @@ function bindStudioControls() {
   document.querySelectorAll('input[name="scriptDisplay"]').forEach((r) => {
     r.addEventListener("change", () => {
       state.scriptDisplay = r.value;
+      const ayahCb = document.getElementById("showAyahs");
+      ayahCb.disabled = state.scriptDisplay === "both";
+      if (state.scriptDisplay === "both" && state.showAyahs) {
+        state.showAyahs = false;
+        ayahCb.checked = false;
+      }
       updatePreview();
     });
   });
@@ -584,7 +608,9 @@ function applyQuickPreset(patch) {
   document.getElementById("bifold").checked = state.bifold;
   document.getElementById("cols").value = state.cols;
   document.getElementById("rings").value = state.rings;
+  document.getElementById("innerCutoutPct").value = state.innerCutoutPct;
   document.getElementById("numberStyle").value = state.numberStyle;
+  document.getElementById("showAyahs").disabled = state.scriptDisplay === "both";
   document.getElementById("namingHint").innerHTML = NAMING_HINTS[state.namingMode];
 
   const theme = COLOR_THEMES.find((t) => t.id === state.colorTheme);

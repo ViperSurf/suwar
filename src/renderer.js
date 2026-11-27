@@ -231,8 +231,8 @@ function renderVerseLayout(rect, state, colors, geo) {
 
   // Measure visual Arabic length (ignoring zero-width harakat/tashkeel)
   const arLen = Math.max(8, visualLength(arabicText, true));
-  let arFontSize = Math.min(rect.w * 0.14, Math.sqrt((innerW * rect.h * 0.45) / arLen) * 1.35) * scale;
-  arFontSize = Math.max(geo.isPrint ? 12 : 20, Math.min(rect.w * 0.22, arFontSize));
+  let arFontSize = Math.min(rect.w * 0.095, Math.sqrt((innerW * rect.h * 0.45) / arLen) * 1.35) * scale;
+  arFontSize = Math.max(geo.isPrint ? 12 : 20, Math.min(rect.w * 0.115, arFontSize));
   const arCharsPerLine = Math.max(16, Math.floor(innerW / (arFontSize * 0.42)));
   const arLines = wrapWords(arabicText, arCharsPerLine, true);
   const arLineH = arFontSize * 1.65;
@@ -384,7 +384,7 @@ function renderGridLayout(surahs, rect, state, colors, customAlteredMap, customA
     }
 
     const isAlteredItem =
-      state.namingMode === "altered" &&
+      (state.namingMode === "altered" || state.namingMode === "initials") &&
       (s.altered || customAlteredMap[s.number] || customAlteredArabicMap[s.number]);
     const nameColor = isAlteredItem && state.highlightAltered ? colors.alteredTint : colors.text;
 
@@ -447,7 +447,8 @@ function renderCircleLayout(surahs, rect, state, colors, customAlteredMap, custo
   const maxR = Math.min(rect.w, rect.h) / 2;
 
   const ringCount = Math.max(1, Math.min(4, Number(state.rings) || 3));
-  const innerCutoutR = maxR * (Math.max(10, Math.min(70, Number(state.innerCutoutPct) || 32)) / 100);
+  const cutoutPct = Math.max(0, Math.min(70, Number(state.innerCutoutPct ?? 32)));
+  const innerCutoutR = maxR * (cutoutPct / 100);
   const outerR = maxR * 0.94;
   const radialSpan = outerR - innerCutoutR;
   const ringThickness = radialSpan / ringCount;
@@ -468,10 +469,12 @@ function renderCircleLayout(surahs, rect, state, colors, customAlteredMap, custo
 
   const out = [`<g class="surah-circle">`];
 
-  // Subtle ring guide circles
-  out.push(
-    `<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${innerCutoutR.toFixed(2)}" fill="none" stroke="${escapeXml(colors.accent)}" stroke-opacity="0.28" stroke-width="${Math.max(1, geo.totalW * 0.0015).toFixed(2)}" />`
-  );
+  // Subtle ring guide circles (skip inner cutout when 0%)
+  if (cutoutPct > 4) {
+    out.push(
+      `<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${innerCutoutR.toFixed(2)}" fill="none" stroke="${escapeXml(colors.accent)}" stroke-opacity="0.28" stroke-width="${Math.max(1, geo.totalW * 0.0015).toFixed(2)}" />`
+    );
+  }
   for (let r = 0; r < ringCount; r++) {
     const boundaryR = outerR - r * ringThickness;
     out.push(
@@ -479,8 +482,8 @@ function renderCircleLayout(surahs, rect, state, colors, customAlteredMap, custo
     );
   }
 
-  // Center label (unless MagSafe cutout or blind mode)
-  if (!state.blindMode) {
+  // Center label (only when cutout is wide enough)
+  if (!state.blindMode && cutoutPct >= 16) {
     out.push(
       `<text x="${cx.toFixed(2)}" y="${cy.toFixed(2)}" text-anchor="middle" dominant-baseline="middle" fill="${escapeXml(colors.accent)}" font-family="system-ui, sans-serif" font-size="${(innerCutoutR * 0.28).toFixed(2)}" font-weight="700">114</text>`
     );
@@ -511,9 +514,20 @@ function renderCircleLayout(surahs, rect, state, colors, customAlteredMap, custo
       const label = numStr ? `${numStr} ${name}` : name;
 
       const isAlteredItem =
-        state.namingMode === "altered" &&
+        (state.namingMode === "altered" || state.namingMode === "initials") &&
         (s.altered || customAlteredMap[s.number] || customAlteredArabicMap[s.number]);
-      const fill = isAlteredItem && state.highlightAltered ? colors.alteredTint : colors.text;
+      const isHighlighted = state.highlightJuz && Number(state.highlightJuz) === s.juz;
+      const fill = isHighlighted
+        ? colors.accent
+        : isAlteredItem && state.highlightAltered
+        ? colors.alteredTint
+        : colors.text;
+
+      if (isHighlighted) {
+        out.push(
+          `<circle cx="${px.toFixed(2)}" cy="${py.toFixed(2)}" r="${(fontSize * 1.15).toFixed(2)}" fill="${escapeXml(colors.accent)}" fill-opacity="0.18" />`
+        );
+      }
 
       // Juz boundary dot on ring
       const isJuzStart = idx === 0 || s.juz !== surahs[idx - 1].juz;
