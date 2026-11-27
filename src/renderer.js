@@ -231,8 +231,8 @@ function renderVerseLayout(rect, state, colors, geo) {
 
   // Measure visual Arabic length (ignoring zero-width harakat/tashkeel)
   const arLen = Math.max(8, visualLength(arabicText, true));
-  let arFontSize = Math.min(rect.w * 0.095, Math.sqrt((innerW * rect.h * 0.45) / arLen) * 1.35) * scale;
-  arFontSize = Math.max(geo.isPrint ? 12 : 20, Math.min(rect.w * 0.115, arFontSize));
+  let arFontSize = Math.min(rect.w * 0.14, Math.sqrt((innerW * rect.h * 0.45) / arLen) * 1.35) * scale;
+  arFontSize = Math.max(geo.isPrint ? 12 : 20, Math.min(rect.w * 0.22, arFontSize));
   const arCharsPerLine = Math.max(16, Math.floor(innerW / (arFontSize * 0.42)));
   const arLines = wrapWords(arabicText, arCharsPerLine, true);
   const arLineH = arFontSize * 1.65;
