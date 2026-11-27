@@ -2,6 +2,15 @@
 
 All notable changes to **Suwar** will be documented in this file.
 
+## [1.1.0] - 2026-11-26
+
+### Added
+- **Ayah / Du'a Wallpaper & Concealed Card Mode**:
+  - Added a secondary **Studio Content** switch (`114 Surah Index` | `Ayah / Du'a Card`) in the Designer.
+  - Added curated study & memorization Du'as and verses in `src/duas.js` (e.g., *Du'a for Knowledge 20:114*, *20:25–26*, *Tirmidhi 3599*, *Ibn Majah 925*, *Ayat al-Kursi*), plus custom Arabic, Translation, and Reference fields.
+  - Reuses all screen/print dimensions, Lock Screen safe zones, bundled Uthmanic/Nastaleeq/IndoPak fonts, custom palettes, and SVG/PNG/Print exports.
+  - Added a built-in etiquette reminder when switching to physical Print mode without **Bi-Fold Concealed Cover**.
+
 ## [1.0.0] - 2026-11-26
 
 ### Added

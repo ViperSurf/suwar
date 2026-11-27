@@ -130,11 +130,12 @@ export function renderSvg(state, options = {}) {
   // Background
   parts.push(`<rect x="0" y="0" width="${geo.totalW}" height="${geo.totalH}" fill="${escapeXml(bg)}" />`);
 
-  // Optional subtle header inside contentRect
+  // Optional subtle header inside contentRect (Surah Index mode only)
   const content = { ...geo.contentRect };
-  const headerH = state.showHeader ? Math.min(content.h * 0.08, geo.isPrint ? 45 : geo.totalW * 0.055) : 0;
+  const isVerseMode = state.studioMode === "verse";
+  const headerH = !isVerseMode && state.showHeader ? Math.min(content.h * 0.08, geo.isPrint ? 45 : geo.totalW * 0.055) : 0;
 
-  if (state.showHeader && headerH > 0) {
+  if (headerH > 0) {
     const titleText =
       state.namingMode === "altered"
         ? "114 CHAPTER INDEX · MNEMONIC EDITION"
@@ -155,12 +156,14 @@ export function renderSvg(state, options = {}) {
     const cx = geo.coverRect.x + geo.coverRect.w / 2;
     const cy = geo.coverRect.y + geo.coverRect.h / 2;
     const r = Math.min(geo.coverRect.w, geo.coverRect.h) * 0.24;
+    const coverMain = isVerseMode ? "﷽" : "114";
+    const coverSub = isVerseMode ? "CONCEALED" : "INDEX";
     parts.push(
       `<g opacity="0.55">` +
         `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="${escapeXml(accent)}" stroke-width="2" />` +
         `<circle cx="${cx}" cy="${cy}" r="${(r * 0.78).toFixed(1)}" fill="none" stroke="${escapeXml(muted)}" stroke-width="1" stroke-dasharray="4 4" />` +
-        `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" fill="${escapeXml(text)}" font-family="system-ui, sans-serif" font-size="${(r * 0.55).toFixed(1)}" font-weight="600">114</text>` +
-        `<text x="${cx}" y="${cy + r * 0.48}" text-anchor="middle" dominant-baseline="middle" fill="${escapeXml(muted)}" font-family="system-ui, sans-serif" font-size="${(r * 0.18).toFixed(1)}" letter-spacing="2">INDEX</text>` +
+        `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" fill="${escapeXml(text)}" font-family="system-ui, sans-serif" font-size="${(r * 0.55).toFixed(1)}" font-weight="600">${coverMain}</text>` +
+        `<text x="${cx}" y="${cy + r * 0.48}" text-anchor="middle" dominant-baseline="middle" fill="${escapeXml(muted)}" font-family="system-ui, sans-serif" font-size="${(r * 0.18).toFixed(1)}" letter-spacing="2">${coverSub}</text>` +
         `</g>`
     );
     // Fold line
@@ -170,8 +173,10 @@ export function renderSvg(state, options = {}) {
     );
   }
 
-  // Render main Surah layout
-  if (state.layoutMode === "circle") {
+  // Render main layout
+  if (isVerseMode) {
+    parts.push(renderVerseLayout(content, state, { bg, surface, text, muted, accent, alteredTint }, geo));
+  } else if (state.layoutMode === "circle") {
     parts.push(renderCircleLayout(surahs, content, state, { bg, surface, text, muted, accent, alteredTint }, customAlteredMap, customAlteredArabicMap, geo));
   } else {
     parts.push(renderGridLayout(surahs, content, state, { bg, surface, text, muted, accent, alteredTint }, customAlteredMap, customAlteredArabicMap, geo));
@@ -189,6 +194,116 @@ export function renderSvg(state, options = {}) {
 
   parts.push(`</svg>`);
   return parts.join("\n");
+}
+
+function visualLength(str, stripDiacritics = false) {
+  if (!stripDiacritics) return str.length;
+  return str.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "").length;
+}
+
+function wrapWords(str, maxChars, stripDiacritics = false) {
+  const words = String(str || "").trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const lines = [];
+  let line = words[0];
+  for (let i = 1; i < words.length; i++) {
+    if (visualLength(line, stripDiacritics) + 1 + visualLength(words[i], stripDiacritics) <= maxChars) {
+      line += " " + words[i];
+    } else {
+      lines.push(line);
+      line = words[i];
+    }
+  }
+  lines.push(line);
+  return lines;
+}
+
+function renderVerseLayout(rect, state, colors, geo) {
+  const arabicText = (state.verseArabic || "").trim();
+  const transText = state.showVerseTranslation ? (state.verseTranslation || "").trim() : "";
+  const refText = state.showVerseReference ? (state.verseReference || "").trim() : "";
+  const arabicFont = state.arabicFont || "'UthmanicHafs', serif";
+
+  const cx = rect.x + rect.w / 2;
+  const padX = rect.w * 0.06;
+  const innerW = rect.w - padX * 2;
+  const scale = state.fontScale || 1;
+
+  // Measure visual Arabic length (ignoring zero-width harakat/tashkeel)
+  const arLen = Math.max(8, visualLength(arabicText, true));
+  let arFontSize = Math.min(rect.w * 0.095, Math.sqrt((innerW * rect.h * 0.45) / arLen) * 1.35) * scale;
+  arFontSize = Math.max(geo.isPrint ? 12 : 20, Math.min(rect.w * 0.115, arFontSize));
+  const arCharsPerLine = Math.max(16, Math.floor(innerW / (arFontSize * 0.42)));
+  const arLines = wrapWords(arabicText, arCharsPerLine, true);
+  const arLineH = arFontSize * 1.65;
+
+  const trFontSize = Math.max(geo.isPrint ? 7 : 14, Math.min(arFontSize * 0.46, rect.w * 0.04));
+  const trCharsPerLine = Math.max(24, Math.floor(innerW / (trFontSize * 0.5)));
+  const trLines = transText ? wrapWords(transText, trCharsPerLine, false) : [];
+  const trLineH = trFontSize * 1.45;
+
+  const refFontSize = trFontSize * 0.85;
+  const dividerGap = (arLines.length > 0 && (trLines.length > 0 || refText)) ? arFontSize * 0.9 : 0;
+  const totalBlockH =
+    arLines.length * arLineH +
+    dividerGap +
+    trLines.length * trLineH +
+    (refText ? refFontSize * 2.2 : 0);
+
+  // Scale down gently if block exceeds 90% of safe height
+  const fitRatio = totalBlockH > rect.h * 0.9 ? (rect.h * 0.9) / totalBlockH : 1;
+  const fAr = arFontSize * fitRatio;
+  const fArLineH = arLineH * fitRatio;
+  const fTr = trFontSize * fitRatio;
+  const fTrLineH = trLineH * fitRatio;
+  const fRef = refFontSize * fitRatio;
+  const fDiv = dividerGap * fitRatio;
+  const finalBlockH = totalBlockH * fitRatio;
+
+  let curY = rect.y + (rect.h - finalBlockH) / 2;
+  const out = [`<g class="verse-card">`];
+
+  // Subtle decorative card frame inside safe area
+  out.push(
+    `<rect x="${(rect.x + rect.w * 0.03).toFixed(2)}" y="${(rect.y + rect.h * 0.03).toFixed(2)}" width="${(rect.w * 0.94).toFixed(2)}" height="${(rect.h * 0.94).toFixed(2)}" rx="${(Math.min(rect.w, rect.h) * 0.04).toFixed(2)}" fill="${escapeXml(colors.surface)}" fill-opacity="0.35" stroke="${escapeXml(colors.accent)}" stroke-opacity="0.25" stroke-width="${Math.max(1, geo.totalW * 0.0014).toFixed(2)}" />`
+  );
+
+  // Arabic lines
+  arLines.forEach((line) => {
+    curY += fArLineH * 0.55;
+    out.push(
+      `<text x="${cx.toFixed(2)}" y="${curY.toFixed(2)}" text-anchor="middle" dominant-baseline="central" fill="${escapeXml(colors.text)}" font-family="${escapeXml(arabicFont)}" font-size="${fAr.toFixed(2)}">${escapeXml(line)}</text>`
+    );
+    curY += fArLineH * 0.45;
+  });
+
+  if (fDiv > 0) {
+    const lineY = curY + fDiv * 0.45;
+    out.push(
+      `<line x1="${(cx - innerW * 0.2).toFixed(2)}" y1="${lineY.toFixed(2)}" x2="${(cx + innerW * 0.2).toFixed(2)}" y2="${lineY.toFixed(2)}" stroke="${escapeXml(colors.accent)}" stroke-opacity="0.5" stroke-width="${Math.max(1, geo.totalW * 0.0016).toFixed(2)}" />`
+    );
+    curY += fDiv;
+  }
+
+  // Translation lines
+  trLines.forEach((line) => {
+    curY += fTrLineH * 0.5;
+    out.push(
+      `<text x="${cx.toFixed(2)}" y="${curY.toFixed(2)}" text-anchor="middle" dominant-baseline="central" fill="${escapeXml(colors.muted)}" font-family="system-ui, -apple-system, sans-serif" font-size="${fTr.toFixed(2)}">${escapeXml(line)}</text>`
+    );
+    curY += fTrLineH * 0.5;
+  });
+
+  // Reference
+  if (refText) {
+    curY += fRef * 1.35;
+    out.push(
+      `<text x="${cx.toFixed(2)}" y="${curY.toFixed(2)}" text-anchor="middle" dominant-baseline="central" fill="${escapeXml(colors.accent)}" font-family="system-ui, sans-serif" font-size="${fRef.toFixed(2)}" font-weight="700" letter-spacing="${(fRef * 0.08).toFixed(2)}">${escapeXml(refText)}</text>`
+    );
+  }
+
+  out.push(`</g>`);
+  return out.join("\n");
 }
 
 function renderGridLayout(surahs, rect, state, colors, customAlteredMap, customAlteredArabicMap, geo) {

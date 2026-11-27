@@ -1,5 +1,6 @@
 import { SURAHS, getSurahDisplayName, getSurahArabicName } from "./surahs.js";
 import { DEVICE_PRESETS, PRINT_PRESETS, SAFE_ZONE_PRESETS, COLOR_THEMES } from "./presets.js";
+import { VERSE_PRESETS } from "./duas.js";
 import { renderSvg, computeGeometry, getFilteredSurahs } from "./renderer.js";
 
 const CUSTOM_ALTERED_STORAGE_KEY = "quranic_custom_altered_names_v1";
@@ -17,6 +18,13 @@ const NAMING_HINTS = {
 };
 
 const state = {
+  studioMode: "index",
+  versePreset: VERSE_PRESETS[0].id,
+  verseArabic: VERSE_PRESETS[0].arabic,
+  verseTranslation: VERSE_PRESETS[0].translation,
+  verseReference: VERSE_PRESETS[0].reference,
+  showVerseTranslation: true,
+  showVerseReference: true,
   namingMode: "standard",
   scriptDisplay: "latin",
   arabicFont: "'UthmanicHafs', serif",
@@ -163,6 +171,18 @@ function initNavigation() {
 
 /* ---------------- Populate Selects & Palettes ---------------- */
 function populateControls() {
+  const verseSel = document.getElementById("versePreset");
+  VERSE_PRESETS.forEach((v) => {
+    const opt = document.createElement("option");
+    opt.value = v.id;
+    opt.textContent = v.label;
+    verseSel.appendChild(opt);
+  });
+  verseSel.value = state.versePreset;
+  document.getElementById("verseArabic").value = state.verseArabic;
+  document.getElementById("verseTranslation").value = state.verseTranslation;
+  document.getElementById("verseReference").value = state.verseReference;
+
   const deviceSel = document.getElementById("devicePreset");
   DEVICE_PRESETS.forEach((p) => {
     const opt = document.createElement("option");
@@ -237,6 +257,54 @@ function populateControls() {
 
 /* ---------------- Bind Studio Controls ---------------- */
 function bindStudioControls() {
+  // Studio mode (114 Surah Index vs Ayah / Du'a Card)
+  document.querySelectorAll('input[name="studioMode"]').forEach((r) => {
+    r.addEventListener("change", () => {
+      state.studioMode = r.value;
+      const isVerse = state.studioMode === "verse";
+      document.getElementById("verse-controls").hidden = !isVerse;
+      document.getElementById("naming-controls").hidden = isVerse;
+      document.getElementById("layout-controls").hidden = isVerse;
+      updatePreview();
+    });
+  });
+
+  // Ayah / Du'a controls
+  document.getElementById("versePreset").addEventListener("change", (e) => {
+    const preset = VERSE_PRESETS.find((v) => v.id === e.target.value);
+    if (!preset) return;
+    state.versePreset = preset.id;
+    if (preset.id !== "custom") {
+      state.verseArabic = preset.arabic;
+      state.verseTranslation = preset.translation;
+      state.verseReference = preset.reference;
+      document.getElementById("verseArabic").value = state.verseArabic;
+      document.getElementById("verseTranslation").value = state.verseTranslation;
+      document.getElementById("verseReference").value = state.verseReference;
+    }
+    updatePreview();
+  });
+
+  [
+    ["verseArabic", "verseArabic"],
+    ["verseTranslation", "verseTranslation"],
+    ["verseReference", "verseReference"],
+  ].forEach(([elId, key]) => {
+    document.getElementById(elId).addEventListener("input", (e) => {
+      state[key] = e.target.value;
+      state.versePreset = "custom";
+      document.getElementById("versePreset").value = "custom";
+      updatePreview();
+    });
+  });
+
+  ["showVerseTranslation", "showVerseReference"].forEach((id) => {
+    document.getElementById(id).addEventListener("change", (e) => {
+      state[id] = e.target.checked;
+      updatePreview();
+    });
+  });
+
   // Naming mode radios
   document.querySelectorAll('input[name="namingMode"]').forEach((r) => {
     r.addEventListener("change", () => {
@@ -469,7 +537,16 @@ function updatePreview() {
   const dimText = geo.isPrint
     ? `${state.widthMm} × ${state.heightMm} mm (+${state.bleedMm}mm bleed)`
     : `${geo.totalW} × ${geo.totalH} px`;
-  document.getElementById("previewMeta").textContent = `${dimText} · ${count} Surahs · ${state.namingMode.toUpperCase()}`;
+  const modeLabel =
+    state.studioMode === "verse"
+      ? "AYAH / DU'A"
+      : `${count} Surahs · ${state.namingMode.toUpperCase()}`;
+  document.getElementById("previewMeta").textContent = `${dimText} · ${modeLabel}`;
+
+  const etiquetteNotice = document.getElementById("verseEtiquetteNotice");
+  if (etiquetteNotice) {
+    etiquetteNotice.hidden = !(state.studioMode === "verse" && state.targetType === "print" && !state.bifold);
+  }
 }
 
 /* ---------------- Exports (SVG, PNG, Print, Anki) ---------------- */
