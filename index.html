@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem("color-scheme") ?? "light dark";
+    } catch {}
+  </script>
+  <title>114 Surahs — Dynamic Wallpaper, Pocket Card &amp; Memorization Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true">114</span>
+      <div>
+        <h1>Surah Index Studio</h1>
+        <p class="subtitle">Dynamic lock-screen, pocket-card &amp; MagSafe memorization designer</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Primary sections">
+      <button type="button" class="nav-tab is-active" data-view="studio" aria-pressed="true">Designer</button>
+      <button type="button" class="nav-tab" data-view="practice" aria-pressed="false">Memorize &amp; Quiz</button>
+      <button type="button" class="nav-tab" data-view="altered-audit" aria-pressed="false">Name Audit</button>
+      <button type="button" class="nav-tab" data-view="guide" aria-pressed="false">Etiquette Guide</button>
+    </nav>
+
+    <div class="theme-control" role="group" aria-label="Color theme">
+      <button type="button" class="theme-btn" data-theme="system" aria-pressed="true" title="Follow system theme">System</button>
+      <button type="button" class="theme-btn" data-theme="light" aria-pressed="false" title="Light theme">Light</button>
+      <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false" title="Dark theme">Dark</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- VIEW 1: DESIGNER STUDIO -->
+    <section id="view-studio" class="view is-active">
+      <div class="studio-layout">
+        <aside class="controls-panel" aria-label="Design configuration">
+          <!-- 1. Naming Mode (Normal vs Altered) -->
+          <fieldset class="control-group">
+            <legend>1. Naming &amp; Respect Mode</legend>
+            <div class="segmented" role="radiogroup" aria-label="Surah naming mode">
+              <label class="seg-option">
+                <input type="radio" name="namingMode" value="standard" checked>
+                <span>Standard</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="namingMode" value="altered">
+                <span>Altered (Safe)</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="namingMode" value="english">
+                <span>English</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="namingMode" value="initials">
+                <span>Codes</span>
+              </label>
+            </div>
+            <p class="hint" id="namingHint">
+              <strong>Standard:</strong> Traditional transliterated names. Best for lock screens (turn screen off before entering restroom) or concealed pocket cards.
+            </p>
+            <label class="field">
+              <span>Script Display</span>
+              <div class="segmented" role="radiogroup" aria-label="Script display mode">
+                <label class="seg-option">
+                  <input type="radio" name="scriptDisplay" value="latin" checked>
+                  <span>Latin Only</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="scriptDisplay" value="arabic">
+                  <span>Arabic Only</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="scriptDisplay" value="both">
+                  <span>Both</span>
+                </label>
+              </div>
+            </label>
+            <div class="grid-2" id="arabicFontControls">
+              <label class="field">
+                <span>Arabic Font / Script</span>
+                <select id="arabicFont">
+                  <option value="'UthmanicHafs', serif">Uthmanic Hafs (Madinah)</option>
+                  <option value="'UthmanicWarsh', serif">Uthmanic Warsh</option>
+                  <option value="'UthmanicQaloun', serif">Uthmanic Qaloun</option>
+                  <option value="'UthmanicDouri', serif">Uthmanic Douri</option>
+                  <option value="'UthmanicShuba', serif">Uthmanic Shuba</option>
+                  <option value="'UthmanicSousi', serif">Uthmanic Sousi</option>
+                  <option value="'HafsNastaleeq', serif">Hafs Nastaleeq</option>
+                  <option value="'IndoPakQWBW', serif">IndoPak (Naskh-Nastaleeq)</option>
+                  <option value="system-ui, serif">System Arabic</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Load Font File (.ttf/.woff2)</span>
+                <input type="file" id="customFontFile" accept=".ttf,.otf,.woff,.woff2">
+              </label>
+            </div>
+            <div class="toggle-row">
+              <label class="switch-label">
+                <span>Highlight Altered Names</span>
+                <input type="checkbox" id="highlightAltered" switch checked>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- 2. Target Format: Screen vs Print -->
+          <fieldset class="control-group">
+            <legend>2. Target &amp; Dimensions</legend>
+            <div class="segmented" role="radiogroup" aria-label="Output target type">
+              <label class="seg-option">
+                <input type="radio" name="targetType" value="screen" checked>
+                <span>Phone / Screen (px)</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="targetType" value="print">
+                <span>Wallet / Print (mm)</span>
+              </label>
+            </div>
+
+            <div id="screen-controls" class="sub-controls">
+              <label class="field">
+                <span>Device Preset</span>
+                <select id="devicePreset"></select>
+              </label>
+              <div class="grid-2">
+                <label class="field">
+                  <span>Width (px)</span>
+                  <input type="number" id="widthPx" min="240" max="6000" value="1179">
+                </label>
+                <label class="field">
+                  <span>Height (px)</span>
+                  <input type="number" id="heightPx" min="240" max="6000" value="2556">
+                </label>
+              </div>
+              <label class="field">
+                <span>Screen Placement</span>
+                <select id="safeZonePreset">
+                  <option value="lockscreen">Lock Screen (Clock + Bottom Buttons)</option>
+                  <option value="homescreen">Home Screen (Status Bar + Dock)</option>
+                  <option value="fullbleed">Minimal Margins</option>
+                  <option value="custom">Custom Safe Zone (%)</option>
+                </select>
+              </label>
+              <div class="grid-4">
+                <label class="field"><span>Top %</span><input type="number" id="safeTopPct" min="0" max="50" value="26"></label>
+                <label class="field"><span>Bottom %</span><input type="number" id="safeBottomPct" min="0" max="50" value="12"></label>
+                <label class="field"><span>Left %</span><input type="number" id="safeLeftPct" min="0" max="40" value="5"></label>
+                <label class="field"><span>Right %</span><input type="number" id="safeRightPct" min="0" max="40" value="5"></label>
+              </div>
+            </div>
+
+            <div id="print-controls" class="sub-controls" hidden>
+              <label class="field">
+                <span>Card / Print Preset</span>
+                <select id="printPreset"></select>
+              </label>
+              <div class="grid-2">
+                <label class="field"><span>Width (mm)</span><input type="number" id="widthMm" min="20" max="400" step="0.1" value="85.6"></label>
+                <label class="field"><span>Height (mm)</span><input type="number" id="heightMm" min="20" max="400" step="0.1" value="54"></label>
+              </div>
+              <div class="grid-2">
+                <label class="field"><span>Bleed (mm)</span><input type="number" id="bleedMm" min="0" max="15" step="0.5" value="3"></label>
+                <label class="field"><span>Safe Margin (mm)</span><input type="number" id="safeMm" min="1" max="20" step="0.5" value="4"></label>
+              </div>
+              <div class="toggle-row">
+                <label class="switch-label">
+                  <span>Bi-Fold Concealed Cover</span>
+                  <input type="checkbox" id="bifold" switch>
+                </label>
+                <label class="switch-label">
+                  <span>Include Crop Marks</span>
+                  <input type="checkbox" id="showCropMarks" switch checked>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 3. Layout: Grid vs Circle (MagSafe) -->
+          <fieldset class="control-group">
+            <legend>3. Layout &amp; Geometry</legend>
+            <div class="segmented" role="radiogroup" aria-label="Layout geometry">
+              <label class="seg-option">
+                <input type="radio" name="layoutMode" value="grid" checked>
+                <span>Grid / List</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="layoutMode" value="circle">
+                <span>Circle / MagSafe</span>
+              </label>
+            </div>
+
+            <div id="grid-controls" class="sub-controls">
+              <div class="grid-2">
+                <label class="field">
+                  <span>Columns</span>
+                  <input type="number" id="cols" min="1" max="8" value="3">
+                </label>
+                <label class="field">
+                  <span>Rows <small>(0 = auto)</small></span>
+                  <input type="number" id="rows" min="0" max="114" value="0">
+                </label>
+              </div>
+              <div class="grid-2">
+                <label class="field">
+                  <span>Order Flow</span>
+                  <select id="flow">
+                    <option value="col">Top → Bottom (Columns)</option>
+                    <option value="row">Left → Right (Rows)</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Cell Style</span>
+                  <select id="cellStyle">
+                    <option value="clean">Clean</option>
+                    <option value="striped">Subtle Stripes</option>
+                    <option value="cards">Mini Cards</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div id="circle-controls" class="sub-controls" hidden>
+              <div class="grid-2">
+                <label class="field">
+                  <span>Concentric Rings</span>
+                  <input type="number" id="rings" min="1" max="4" value="3">
+                </label>
+                <label class="field">
+                  <span>Inner Cutout (%)</span>
+                  <input type="number" id="innerCutoutPct" min="10" max="70" value="32">
+                </label>
+              </div>
+              <label class="field">
+                <span>Text Orientation</span>
+                <select id="circleTextDir">
+                  <option value="radial">Radial (Spokes)</option>
+                  <option value="tangential">Tangential (Along Ring)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span>Numbering</span>
+                <select id="numberStyle">
+                  <option value="plain">English (1, 2, 3)</option>
+                  <option value="padded">English Padded (001, 002)</option>
+                  <option value="arabic">Arabic-Indic (١, ٢, ٣)</option>
+                  <option value="none">No Numbers</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Font Scale (<output id="fontScaleOut">1.00</output>×)</span>
+                <input type="range" id="fontScale" min="0.6" max="1.4" step="0.05" value="1">
+              </label>
+            </div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span>Filter Juz Preset</span>
+                <select id="juzFilter">
+                  <option value="1-30">All 114 Surahs (1–30)</option>
+                  <option value="28-30">Last 3 Juz (28–30)</option>
+                  <option value="26-30">Last 5 Juz (26–30)</option>
+                  <option value="30-30">Juz 30 (Amma)</option>
+                  <option value="1-10">Juz 1–10</option>
+                  <option value="11-20">Juz 11–20</option>
+                  <option value="21-29">Juz 21–29</option>
+                  <option value="custom">Custom Range</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Highlight Juz</span>
+                <select id="highlightJuz"></select>
+              </label>
+            </div>
+            <div class="grid-2">
+              <label class="field">
+                <span>From Juz (1–30)</span>
+                <input type="number" id="juzFrom" min="1" max="30" value="1">
+              </label>
+              <label class="field">
+                <span>To Juz (1–30)</span>
+                <input type="number" id="juzTo" min="1" max="30" value="30">
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <label class="switch-label">
+                <span>Juz Boundary Dots</span>
+                <input type="checkbox" id="showJuzDots" switch checked>
+              </label>
+              <label class="switch-label">
+                <span>Show Header Title</span>
+                <input type="checkbox" id="showHeader" switch checked>
+              </label>
+              <label class="switch-label">
+                <span>Show Ayah Count</span>
+                <input type="checkbox" id="showAyahs" switch>
+              </label>
+              <label class="switch-label">
+                <span>Blind Recall Mode</span>
+                <input type="checkbox" id="blindMode" switch>
+              </label>
+              <label class="switch-label">
+                <span>Show Preview Guides</span>
+                <input type="checkbox" id="showGuides" switch checked>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- 4. Colors -->
+          <fieldset class="control-group">
+            <legend>4. Palette</legend>
+            <div class="palette-row" id="paletteRow"></div>
+            <div class="color-pickers" aria-label="Custom palette colors">
+              <label class="color-field"><span>BG</span><input type="color" id="palBg" value="#0d1321"></label>
+              <label class="color-field"><span>Surface</span><input type="color" id="palSurface" value="#162033"></label>
+              <label class="color-field"><span>Text</span><input type="color" id="palText" value="#e8eef7"></label>
+              <label class="color-field"><span>Accent</span><input type="color" id="palAccent" value="#64dfdf"></label>
+              <label class="color-field"><span>Altered</span><input type="color" id="palAltered" value="#f6bd60"></label>
+            </div>
+          </fieldset>
+        </aside>
+
+        <!-- PREVIEW & EXPORT STAGE -->
+        <div class="preview-stage">
+          <div class="preview-toolbar">
+            <div class="preview-meta" id="previewMeta">1179 × 2556 px · 114 Surahs</div>
+            <div class="export-actions">
+              <button type="button" class="btn btn-primary" id="btnExportSvg">Download SVG</button>
+              <button type="button" class="btn btn-secondary" id="btnExportPng">Download PNG</button>
+              <button type="button" class="btn btn-secondary" id="btnPrint">Print / PDF</button>
+              <button type="button" class="btn btn-ghost" id="btnCopyAnki">Copy Anki / Notes</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper" id="canvasWrapper" role="region" aria-label="Live SVG Preview" tabindex="0">
+            <!-- Rendered SVG injected here -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MEMORIZE & QUIZ -->
+    <section id="view-practice" class="view" hidden>
+      <div class="practice-container">
+        <div class="practice-header">
+          <div>
+            <h2>Memorization &amp; Recall Practice</h2>
+            <p>Test your recall of the 114 Surah sequence, Juz locations, and meanings.</p>
+          </div>
+          <div class="practice-controls">
+            <label class="field-inline">
+              <span>Range</span>
+              <select id="practiceRange">
+                <option value="1-114">All (1–114)</option>
+                <option value="1-30">1–30</option>
+                <option value="31-60">31–60</option>
+                <option value="61-90">61–90</option>
+                <option value="78-114">Juz Amma (78–114)</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn-primary" id="btnNewQuestion">Next Question</button>
+          </div>
+        </div>
+
+        <div class="quiz-card" id="quizCard">
+          <div class="quiz-prompt" id="quizPrompt">Loading question...</div>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div>
+          <div class="quiz-stats" id="quizStats">Score: 0 / 0</div>
+        </div>
+
+        <div class="flashcard-section">
+          <h3>Interactive Sequence Grid <small>(Click any card to reveal/hide name)</small></h3>
+          <div class="flashcard-actions">
+            <button type="button" class="btn btn-secondary" id="btnHideAllCards">Hide All Names</button>
+            <button type="button" class="btn btn-ghost" id="btnRevealAllCards">Reveal All</button>
+          </div>
+          <div class="surah-cards-grid" id="surahCardsGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ALTERED NAMES AUDIT & CUSTOMIZER -->
+    <section id="view-altered-audit" class="view" hidden>
+      <div class="audit-container">
+        <div class="audit-header">
+          <div>
+            <h2>Sacred Name Audit &amp; Custom Mnemonics</h2>
+            <p>In <strong>Altered (Safe)</strong> mode, Surahs containing Divine Names, Prophet names, or honored titles are replaced with neutral thematic mnemonics. You can customize any label below.</p>
+          </div>
+          <button type="button" class="btn btn-ghost" id="btnResetCustomNames">Reset to Defaults</button>
+        </div>
+        <div class="audit-table-wrap" role="region" aria-label="Altered Surah names table" tabindex="0">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Standard Name</th>
+                <th>Reason Altered</th>
+                <th>Altered Latin (Editable)</th>
+                <th>Altered Arabic (Editable)</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: ETIQUETTE & PRACTICAL GUIDE -->
+    <section id="view-guide" class="view" hidden>
+      <article class="guide-article">
+        <h2>Islamic Etiquette &amp; Practical Solutions</h2>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>1. Lock Screen Wallpaper</h3>
+            <p>Digital pixels disappear when the screen turns off. Set your exported PNG as your <strong>Lock Screen</strong> with top/bottom safe zones enabled, and simply lock your phone before entering a restroom.</p>
+          </div>
+          <div class="guide-card">
+            <h3>2. Concealed Bi-Fold Wallet Card</h3>
+            <p>Switch to <strong>Wallet / Print (mm)</strong> → <strong>Bi-Fold Concealed Wallet Card</strong>. The outer cover has only a geometric "114" emblem, keeping the Surah list covered inside your wallet or pocket.</p>
+          </div>
+          <div class="guide-card">
+            <h3>3. Altered (Safe) Mode</h3>
+            <p>For physical cards or MagSafe discs where text may remain exposed, use <strong>Altered (Safe)</strong> mode. It replaces Divine Names (<em>Ar-Rahman</em>, <em>An-Nur</em>, <em>Al-A'la</em>, <em>Fatir</em>, <em>Ghafir</em>) and Prophet/honored names with thematic cues (e.g., <em>Al-Qital</em>, <em>The Whale-Story</em>).</p>
+          </div>
+          <div class="guide-card">
+            <h3>4. Notes &amp; Anki Flashcards</h3>
+            <p>Use <strong>Copy Anki / Notes</strong> to copy a tab-separated list of all 114 Surahs (Number, Name, Meaning, Ayah count, Juz) directly into Anki, Quizlet, or your phone's Notes app.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
