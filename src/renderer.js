@@ -324,9 +324,17 @@ function renderGridLayout(surahs, rect, state, colors, customAlteredMap, customA
 
   // Compute readable font size bounded by both cell height and cell width
   const maxFontByH = cellH * 0.62;
-  const maxFontByW = cellW / (scriptMode === "both" ? 13 : 10.5);
+  const widthDivisor =
+    scriptMode === "both"
+      ? state.namingMode === "altered"
+        ? 25
+        : 21
+      : state.namingMode === "altered"
+      ? 13
+      : 10.5;
+  const maxFontByW = cellW / widthDivisor;
   const baseFont = Math.min(maxFontByH, maxFontByW) * (state.fontScale || 1);
-  const fontSize = Math.max(4, baseFont);
+  const fontSize = Math.max(3.5, baseFont);
   const numFontSize = fontSize * 0.82;
   const metaFontSize = fontSize * 0.72;
 

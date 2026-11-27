@@ -257,6 +257,25 @@ function populateControls() {
 
 /* ---------------- Bind Studio Controls ---------------- */
 function bindStudioControls() {
+  // One-click Quick Start Presets
+  document.querySelectorAll(".quick-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const q = btn.dataset.quick;
+      if (q === "lockscreen") {
+        applyQuickPreset({ studioMode: "index", namingMode: "standard", scriptDisplay: "latin", targetType: "screen", safeZonePreset: "lockscreen", layoutMode: "grid", cols: 3, numberStyle: "plain", colorTheme: "midnight" });
+      } else if (q === "safe-arabic") {
+        applyQuickPreset({ studioMode: "index", namingMode: "altered", scriptDisplay: "arabic", targetType: "screen", safeZonePreset: "lockscreen", layoutMode: "grid", cols: 3, numberStyle: "arabic", colorTheme: "emerald" });
+      } else if (q === "magsafe") {
+        applyQuickPreset({ studioMode: "index", namingMode: "altered", scriptDisplay: "latin", targetType: "print", printPreset: "magsafe-disc", layoutMode: "circle", rings: 3, numberStyle: "plain", colorTheme: "emerald" });
+      } else if (q === "bifold") {
+        applyQuickPreset({ studioMode: "index", namingMode: "altered", scriptDisplay: "latin", targetType: "print", printPreset: "wallet-bifold", layoutMode: "grid", cols: 4, bifold: true, numberStyle: "plain", colorTheme: "parchment" });
+      } else if (q === "dua") {
+        applyQuickPreset({ studioMode: "verse", targetType: "screen", safeZonePreset: "lockscreen", colorTheme: "emerald" });
+      }
+      showToast(`Applied "${btn.textContent}" preset`);
+    });
+  });
+
   // Studio mode (114 Surah Index vs Ayah / Du'a Card)
   document.querySelectorAll('input[name="studioMode"]').forEach((r) => {
     r.addEventListener("change", () => {
@@ -511,6 +530,74 @@ function bindStudioControls() {
       updatePreview();
     });
   });
+}
+
+function applyQuickPreset(patch) {
+  Object.assign(state, patch);
+  if (patch.safeZonePreset && SAFE_ZONE_PRESETS[patch.safeZonePreset]) {
+    const sz = SAFE_ZONE_PRESETS[patch.safeZonePreset];
+    state.safeTopPct = sz.topPct;
+    state.safeBottomPct = sz.bottomPct;
+    state.safeLeftPct = sz.leftPct;
+    state.safeRightPct = sz.rightPct;
+  }
+  if (patch.printPreset) {
+    const pp = PRINT_PRESETS.find((p) => p.id === patch.printPreset);
+    if (pp) {
+      state.widthMm = pp.widthMm;
+      state.heightMm = pp.heightMm;
+      state.bleedMm = pp.bleedMm;
+      state.safeMm = pp.safeMm;
+      state.bifold = Boolean(pp.bifold);
+    }
+  }
+  // Sync DOM controls
+  const setRadio = (name, val) => {
+    const r = document.querySelector(`input[name="${name}"][value="${val}"]`);
+    if (r) r.checked = true;
+  };
+  setRadio("studioMode", state.studioMode);
+  setRadio("namingMode", state.namingMode);
+  setRadio("scriptDisplay", state.scriptDisplay);
+  setRadio("targetType", state.targetType);
+  setRadio("layoutMode", state.layoutMode);
+
+  const isVerse = state.studioMode === "verse";
+  document.getElementById("verse-controls").hidden = !isVerse;
+  document.getElementById("naming-controls").hidden = isVerse;
+  document.getElementById("layout-controls").hidden = isVerse;
+  document.getElementById("screen-controls").hidden = state.targetType !== "screen";
+  document.getElementById("print-controls").hidden = state.targetType !== "print";
+  document.getElementById("grid-controls").hidden = state.layoutMode !== "grid";
+  document.getElementById("circle-controls").hidden = state.layoutMode !== "circle";
+
+  document.getElementById("safeZonePreset").value = state.safeZonePreset;
+  document.getElementById("safeTopPct").value = state.safeTopPct;
+  document.getElementById("safeBottomPct").value = state.safeBottomPct;
+  document.getElementById("safeLeftPct").value = state.safeLeftPct;
+  document.getElementById("safeRightPct").value = state.safeRightPct;
+  document.getElementById("printPreset").value = state.printPreset;
+  document.getElementById("widthMm").value = state.widthMm;
+  document.getElementById("heightMm").value = state.heightMm;
+  document.getElementById("bleedMm").value = state.bleedMm;
+  document.getElementById("safeMm").value = state.safeMm;
+  document.getElementById("bifold").checked = state.bifold;
+  document.getElementById("cols").value = state.cols;
+  document.getElementById("rings").value = state.rings;
+  document.getElementById("numberStyle").value = state.numberStyle;
+  document.getElementById("namingHint").innerHTML = NAMING_HINTS[state.namingMode];
+
+  const theme = COLOR_THEMES.find((t) => t.id === state.colorTheme);
+  if (theme) {
+    document.querySelectorAll(".palette-chip").forEach((c) => c.classList.toggle("is-active", c.dataset.themeId === theme.id));
+    document.getElementById("palBg").value = theme.bg;
+    document.getElementById("palSurface").value = theme.surface;
+    document.getElementById("palText").value = theme.text;
+    document.getElementById("palAccent").value = theme.accent;
+    document.getElementById("palAltered").value = theme.alteredTint;
+    state.customPalette = { ...theme };
+  }
+  updatePreview();
 }
 
 function updatePreview() {

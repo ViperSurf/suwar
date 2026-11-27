@@ -10,6 +10,12 @@ All notable changes to **Suwar** will be documented in this file.
   - Added curated study & memorization Du'as and verses in `src/duas.js` (e.g., *Du'a for Knowledge 20:114*, *20:25–26*, *Tirmidhi 3599*, *Ibn Majah 925*, *Ayat al-Kursi*), plus custom Arabic, Translation, and Reference fields.
   - Reuses all screen/print dimensions, Lock Screen safe zones, bundled Uthmanic/Nastaleeq/IndoPak fonts, custom palettes, and SVG/PNG/Print exports.
   - Added a built-in etiquette reminder when switching to physical Print mode without **Bi-Fold Concealed Cover**.
+- **Quick Start Presets & Expanded Devices**:
+  - Added one-click **Quick Start Presets** (`Phone Lock`, `Safe Arabic`, `MagSafe Disc`, `Bi-Fold Wallet`, `Du'a Card`).
+  - Expanded device presets (iPhone 15/14 Pro Max, 13/12 mini, Samsung S24/S23, Z Fold, Pixel 9 Pro XL, OnePlus 12, iPad Pro 13", Desktop 1440p & 4K).
+
+### Fixed
+- Fixed Latin + Arabic text overlap in **Both** script display mode by tightening horizontal width divisors in `src/renderer.js`.
 
 ## [1.0.0] - 2026-11-26
 
