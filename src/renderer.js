@@ -160,11 +160,11 @@ export function renderSvg(state, options = {}) {
     const coverSub = isVerseMode ? "CONCEALED" : "INDEX";
     parts.push(
       `<g opacity="0.55">` +
-        `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="${escapeXml(accent)}" stroke-width="2" />` +
-        `<circle cx="${cx}" cy="${cy}" r="${(r * 0.78).toFixed(1)}" fill="none" stroke="${escapeXml(muted)}" stroke-width="1" stroke-dasharray="4 4" />` +
-        `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" fill="${escapeXml(text)}" font-family="system-ui, sans-serif" font-size="${(r * 0.55).toFixed(1)}" font-weight="600">${coverMain}</text>` +
-        `<text x="${cx}" y="${cy + r * 0.48}" text-anchor="middle" dominant-baseline="middle" fill="${escapeXml(muted)}" font-family="system-ui, sans-serif" font-size="${(r * 0.18).toFixed(1)}" letter-spacing="2">${coverSub}</text>` +
-        `</g>`
+      `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="${escapeXml(accent)}" stroke-width="2" />` +
+      `<circle cx="${cx}" cy="${cy}" r="${(r * 0.78).toFixed(1)}" fill="none" stroke="${escapeXml(muted)}" stroke-width="1" stroke-dasharray="4 4" />` +
+      `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" fill="${escapeXml(text)}" font-family="system-ui, sans-serif" font-size="${(r * 0.55).toFixed(1)}" font-weight="600">${coverMain}</text>` +
+      `<text x="${cx}" y="${cy + r * 0.48}" text-anchor="middle" dominant-baseline="middle" fill="${escapeXml(muted)}" font-family="system-ui, sans-serif" font-size="${(r * 0.18).toFixed(1)}" letter-spacing="2">${coverSub}</text>` +
+      `</g>`
     );
     // Fold line
     const foldY = geo.trimRect.y + geo.trimRect.h / 2;
@@ -330,8 +330,8 @@ function renderGridLayout(surahs, rect, state, colors, customAlteredMap, customA
         ? 25
         : 21
       : state.namingMode === "altered"
-      ? 13
-      : 10.5;
+        ? 13
+        : 10.5;
   const maxFontByW = cellW / widthDivisor;
   const baseFont = Math.min(maxFontByH, maxFontByW) * (state.fontScale || 1);
   const fontSize = Math.max(3.5, baseFont);
@@ -627,7 +627,7 @@ function renderPreviewGuides(geo, state, accent) {
     const btnY = geo.totalH * 0.92;
     out.push(
       `<circle cx="${geo.totalW * 0.16}" cy="${btnY}" r="${btnR}" fill="#ffffff" fill-opacity="0.12" />` +
-        `<circle cx="${geo.totalW * 0.84}" cy="${btnY}" r="${btnR}" fill="#ffffff" fill-opacity="0.12" />`
+      `<circle cx="${geo.totalW * 0.84}" cy="${btnY}" r="${btnR}" fill="#ffffff" fill-opacity="0.12" />`
     );
   } else if (!geo.isPrint && state.safeZonePreset === "homescreen") {
     const dockH = geo.totalH * 0.095;
