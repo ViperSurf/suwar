@@ -1,4 +1,4 @@
-# Surah Index Studio
+# Suwar
 
 A dynamic, respectful web studio for memorizing the 114 Surahs of the Noble Quran—designed around Islamic etiquette for sacred text.
 
