@@ -2,6 +2,28 @@
 
 A dynamic, respectful web studio for memorizing the 114 Surahs of the Noble Quran—designed around Islamic etiquette for sacred text.
 
+## Walkthrough Demo
+
+<video src="docs/assets/demo.webm" controls muted playsinline width="100%"></video>
+
+*(If your Markdown viewer does not play `<video>` tags inline, open [`docs/assets/demo.webm`](docs/assets/demo.webm) directly.)*
+
+## Screenshots
+
+| Lock Screen Designer | Altered Arabic (Uthmanic Hafs) |
+| --- | --- |
+| ![Lock Screen Designer](docs/assets/designer-lockscreen.png) | ![Altered Arabic Mode](docs/assets/altered-arabic-uthmanic.png) |
+
+| MagSafe Ring / Circle Print | Bi-Fold Concealed Wallet Card |
+| --- | --- |
+| ![MagSafe Circle Print](docs/assets/magsafe-circle-print.png) | ![Bi-Fold Concealed Wallet Card](docs/assets/bifold-wallet-card.png) |
+
+| Memorize & Quiz Mode | Mobile Responsive Studio |
+| --- | --- |
+| ![Memorize and Quiz Mode](docs/assets/memorize-quiz.png) | ![Mobile Studio](docs/assets/mobile-studio.png) |
+
+> Optimized `.webp` versions of all screenshots are also included in [`docs/assets/`](docs/assets/) for web/portfolio use.
+
 ## Features
 - **Respectful Naming Modes**: Switch instantly between **Standard**, **Altered (Safe)** (replaces Divine Names, Prophet names, and honored titles with neutral thematic mnemonics), **English**, and **4-Letter Codes**, with an editable **Name Audit** table.
 - **Script & Numbering**: **Latin Only**, **Arabic Only** (proper RTL alignment), or **Both**, with **English (`1, 2, 3`)**, **Padded (`001`)**, **Arabic-Indic (`١, ٢, ٣`)**, or **No Numbers**.
